@@ -85,6 +85,7 @@ module Kramdown
           if child.type == :text && child.value.include?(@hard_line_break)
             update_text_type(element, child)
           elsif child.type == :html_element
+            update_elements(child)
             child
           elsif child.type == :header && @options[:auto_ids] && @options[:transliterated_header_ids]
             # Let the kramdown converter create the ID
