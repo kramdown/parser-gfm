@@ -28,7 +28,7 @@ module Kramdown
       def parse_emoji
         start_line_number = @src.current_line_number
         result = @src.scan(EMOJI_PATTERN)
-        name = @src.captures[0]
+        name = @src[1]
 
         return add_text(result) unless REGISTRY.key?(name)
 
