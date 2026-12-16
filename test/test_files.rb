@@ -8,6 +8,7 @@
 #
 
 require 'minitest/autorun'
+require 'minitest/mock'
 require 'kramdown'
 require 'kramdown/parser/gfm'
 require 'yaml'
@@ -16,6 +17,19 @@ require 'tmpdir'
 Encoding.default_external = 'utf-8'
 
 class TestFiles < Minitest::Test
+
+  def test_emoji_parser_does_not_need_scanner_captures
+    scanner_class = Class.new(Kramdown::Utils::StringScanner) do
+      undef_method :captures if method_defined?(:captures)
+    end
+
+    Kramdown::Utils::StringScanner.stub(:new, scanner_class.method(:new)) do
+      text = File.read(File.join(__dir__, 'testcases/emoji.text'))
+      expected = File.read(File.join(__dir__, 'testcases/emoji.html'))
+      doc = Kramdown::Document.new(text, input: 'GFM', gfm_emojis: true)
+      assert_equal(expected, doc.to_html)
+    end
+  end
 
   # Generate test methods for gfm-to-html conversion
   Dir[__dir__ + '/testcases/**/*.text'].each do |text_file|
